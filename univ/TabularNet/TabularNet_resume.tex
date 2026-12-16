@@ -1,0 +1,503 @@
+\documentclass[a4paper,9pt,twocolumn]{ltjsarticle}
+
+% ===== Packages =====
+\usepackage[top=15mm, bottom=15mm, left=13.5mm, right=13.5mm, columnsep=6.5mm, headheight=21pt]{geometry}
+\usepackage{needspace}
+\usepackage{luatexja-fontspec}
+\setmainjfont[BoldFont=Noto Sans CJK JP Medium]{IPAexMincho}
+\setsansjfont[BoldFont=Noto Sans CJK JP Bold]{Noto Sans CJK JP}
+
+\usepackage{amsmath, amssymb, bm}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{tabularx}
+\usepackage[table]{xcolor}
+\usepackage{tcolorbox}
+\tcbuselibrary{skins, breakable}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{caption}
+\usepackage{fancyhdr}
+\usepackage{hyperref}
+
+% ===== Colors =====
+\definecolor{PrimaryNavy}{HTML}{1B365D}
+\definecolor{AccentBlue}{HTML}{2B6CB0}
+\definecolor{SoftBg}{HTML}{F3F6FA}
+\definecolor{BorderBlue}{HTML}{CBD8E6}
+\definecolor{HighlightRow}{HTML}{EAF2FB}
+\definecolor{MutedText}{HTML}{4A5568}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=PrimaryNavy,
+  urlcolor=AccentBlue,
+  pdftitle={TabularNet 論文レジュメ},
+}
+
+% ===== Header & Footer =====
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\footnotesize\color{MutedText}\textsf{論文レジュメ：TabularNet (KDD '21)}}
+\fancyhead[R]{\footnotesize\color{MutedText}\textsf{Du et al., Microsoft Research Asia}}
+\fancyfoot[C]{\footnotesize\color{MutedText}\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{BorderBlue}\leaders\hrule height \headrulewidth\hfill}}
+\fancypagestyle{firstpage}{
+  \fancyhf{}
+  \fancyfoot[C]{\footnotesize\color{MutedText}\thepage}
+  \renewcommand{\headrulewidth}{0pt}
+}
+
+% ===== Section Styling =====
+\titleformat{\section}
+  {\needspace{5\baselineskip}\sffamily\bfseries\normalsize\color{PrimaryNavy}}
+  {\colorbox{PrimaryNavy}{\color{white}\footnotesize\;\thesection\;}}
+  {0.5em}
+  {}
+  [\vspace{1.5pt}{\color{PrimaryNavy}\titlerule[0.8pt]}\nobreak]
+\titlespacing*{\section}{0pt}{8pt}{4pt}
+
+\titleformat{\subsection}
+  {\sffamily\bfseries\small\color{AccentBlue}}
+  {\thesubsection}
+  {0.5em}
+  {}
+\titlespacing*{\subsection}{0pt}{5.5pt}{2.5pt}
+
+\titleformat{\paragraph}[runin]
+  {\sffamily\bfseries\footnotesize\color{PrimaryNavy}}
+  {}
+  {0pt}
+  {}
+\titlespacing*{\paragraph}{0pt}{3.5pt}{0.6em}
+
+% ===== Lists & Captions =====
+\setlist[itemize]{leftmargin=1.3em, itemsep=1.5pt, parsep=0pt, topsep=2.5pt}
+\setlist[enumerate]{leftmargin=1.5em, itemsep=1.5pt, parsep=0pt, topsep=2.5pt}
+\captionsetup{font={footnotesize, sf}, labelfont={bf, color=PrimaryNavy}, skip=3pt}
+
+% ===== Boxes =====
+\newtcolorbox{summarybox}{
+  colback=SoftBg,
+  colframe=PrimaryNavy,
+  leftrule=3pt, rightrule=0.4pt, toprule=0.4pt, bottomrule=0.4pt,
+  arc=2pt,
+  boxsep=3pt, left=6pt, right=6pt, top=4pt, bottom=4pt,
+  fontupper=\footnotesize
+}
+
+\newtcolorbox{algobox}[1]{
+  colback=SoftBg,
+  colframe=AccentBlue,
+  coltitle=white,
+  fonttitle=\sffamily\bfseries\footnotesize,
+  title=#1,
+  arc=2pt,
+  boxsep=2pt, left=5pt, right=5pt, top=3pt, bottom=3pt,
+  fontupper=\footnotesize,
+  breakable
+}
+
+\newtcolorbox{pointbox}[1]{
+  colback=white,
+  colframe=BorderBlue,
+  colbacktitle=SoftBg,
+  coltitle=PrimaryNavy,
+  fonttitle=\sffamily\bfseries\footnotesize,
+  title=#1,
+  arc=2pt,
+  boxsep=2pt, left=5pt, right=5pt, top=3pt, bottom=3pt,
+  fontupper=\footnotesize
+}
+
+% Tighter math spacing
+\setlength{\abovedisplayskip}{4pt}
+\setlength{\belowdisplayskip}{4pt}
+\setlength{\textfloatsep}{7pt plus 2pt minus 2pt}
+\setlength{\dbltextfloatsep}{8pt plus 2pt minus 2pt}
+\setlength{\intextsep}{6pt plus 2pt minus 2pt}
+
+\begin{document}
+\thispagestyle{firstpage}
+
+% ===== Title Banner =====
+\twocolumn[{
+  \begin{center}
+    {\footnotesize\sffamily\bfseries\colorbox{PrimaryNavy}{\color{white}\;KDD '21 論文レジュメ\;}\quad\color{MutedText}arXiv:2106.03096v2 \textbar\ 27th ACM SIGKDD Conference (2021)}\par\vspace{4pt}
+    {\Large\sffamily\bfseries\color{PrimaryNavy} TabularNet: A Neural Network Architecture for Understanding Semantic Structures of Tabular Data}\par\vspace{2pt}
+    {\normalsize\sffamily\color{MutedText} --- 表形式データの意味構造を理解するためのニューラルネットワークアーキテクチャ ---}\par\vspace{4pt}
+    {\footnotesize Lun Du$^{*\dagger}$, Fei Gao$^*$, Xu Chen, Ran Jia, Junshan Wang, Jiang Zhang, Shi Han, Dongmei Zhang\\
+    \color{MutedText} Microsoft Research Asia / Beijing Normal University / Peking University}
+  \end{center}
+  \vspace{-2pt}
+  \begin{summarybox}
+    \textbf{\sffamily\color{PrimaryNavy}本論文の要点（TL;DR）}
+    \begin{itemize}[leftmargin=1.2em, itemsep=1pt, topsep=1.5pt]
+      \item \textbf{課題}：スプレッドシート等の「人間向け表」をデータベース形式へ変換する\textbf{意味構造理解}では、従来のCNN中心手法が\textbf{空間情報}のみに着目し、ヘッダ間の\textbf{階層関係・並列関係}といった\textbf{関係情報}を十分に捉えられていなかった。
+      \item \textbf{提案}：表を\textbf{行列}と\textbf{WordNetベースグラフ}の2形式で同時に表現し、\textbf{行・列レベル Bi-GRU ＋ Pooling}（空間エンコーダ）と \textbf{GIN}（関係エンコーダ）を統合した統一バックボーン \textbf{TabularNet} を提案。
+      \item \textbf{成果}：実世界の表データセットを用いた\textbf{セル役割分類}（Macro-F1: 0.788）と\textbf{ヘッダ領域検出}（Top 0.940 / Left 0.921）で既存SOTA（TAPAS, FCNN-MT, RNN-PE 等）を大きく上回り、マルチタスク学習によるさらなる精度向上を実証。
+    \end{itemize}
+  \end{summarybox}
+  \vspace{6pt}
+}]
+
+% ============================================================
+\section{研究背景と課題設定}
+% ============================================================
+スプレッドシートやWebテーブルに代表される表形式データ（Tabular Data）は、効率的なデータ管理・可視化手段として広く普及している。テーブル検索、インサイト可視化（グラフ推薦）、質問応答（QA）といった応用を実現するための基盤技術が、表の\textbf{意味構造の自動理解（Semantic Structure Understanding）}である。
+
+最終的な目標は、結合セル・階層ヘッダ・集計行などを含む「人間にとって見やすい複雑な表」（図\ref{fig:tasks}左の元表形式）を、機械処理に適したフラットなデータベーステーブル（各列がフィールド名、各行がレコードに対応する形式）へ自動変換することにある。
+
+この変換は直接解くことが難しいため、異なる粒度の2つの代表的な機械学習サブタスクに分解して扱われる（図\ref{fig:tasks}）。
+\begin{enumerate}
+  \item \textbf{ヘッダ領域検出（Header Region Detection）}：表の各行・各列が Top Header / Left Header / Data Region のいずれに属するかを判定する行・列レベルの分類タスク。
+  \item \textbf{セル役割分類（Cell Role Classification）}：各セルの意味的役割を \textit{Index Name}, \textit{Index}, \textit{Value Name}, \textit{Aggregation}, \textit{Others} の5クラスに分類するセルレベルのタスク。
+\end{enumerate}
+
+\subsection{既存手法の限界}
+表構造理解は一般に「(1) セル特徴抽出」と「(2) 表構造モデリング」の2段階で構成される。従来手法には以下の課題があった。
+\begin{itemize}
+  \item \textbf{伝統的機械学習手法（SVM, CART 等）}：書式・スタイル・フォント等の手作り特徴量に依存し、隣接セルの空間配置を無視している。
+  \item \textbf{既存ニューラル手法（CNN, RNN, Transformer 系）}：表を「画像のような2次元セル行列」とみなして CNN 等で局所的な空間相関を抽出するアプローチが主流であり（TableSense, FCNN-MT 等）、\textbf{セル間の複雑な意味的関係}を捉えきれない。
+\end{itemize}
+
+\subsection{空間情報と関係情報の同時モデリングの必要性}
+著者らは、表の意味構造を深く理解するには\textbf{空間情報}と\textbf{関係情報}の双方を同時に考慮すべきであると主張する。
+\begin{itemize}
+  \item \textbf{空間情報（Spatial Information）}：
+    (i) 同一行・列内のセルは意味的一貫性が高いため、平均・範囲・データ型といった\textbf{統計情報}が重要である。
+    (ii) 多くの表にはヘッダ領域とデータ領域の境界（\textbf{領域接合部：Region Junction}）が存在するため、領域横断的な変化（\textbf{Cross-region variation}）を識別できる機構が必要である。
+  \item \textbf{関係情報（Relational Information）}：
+    セル間の\textbf{階層関係（Hierarchical）}と\textbf{並列関係（Paratactic）}。例えば図\ref{fig:tasks}(ii)-(b) の第2行にある「2013」と「2012」は同じ役割を担う並列関係にあり、かつ上位の「Ytd January - April」に属する階層関係を持つ。この関係を理解することで、「2013」「2012」はフィールド名ではなくレコード側の値（\textit{Index}）であると判断できる。こうした長距離・意味的関係は空間操作のみでは捉えにくい。
+\end{itemize}
+
+\begin{figure*}[t]
+  \centering
+  \begin{minipage}[b]{0.49\textwidth}
+    \centering
+    \includegraphics[page=2, trim=52pt 597pt 52pt 82pt, clip, width=\linewidth]{2106.03096v2.pdf}
+    {\footnotesize\sffamily (i) 複雑な表からフラットなDBテーブルへの変換例（原論文 Fig. 1）}
+  \end{minipage}
+  \hfill
+  \begin{minipage}[b]{0.49\textwidth}
+    \centering
+    \includegraphics[page=2, trim=52pt 456pt 52pt 233pt, clip, width=\linewidth]{2106.03096v2.pdf}
+    {\footnotesize\sffamily (ii) 2つのサブタスク：(a) 領域検出 と (b) セル役割分類（原論文 Fig. 2）}
+  \end{minipage}
+  \caption{表形式データの意味構造理解におけるタスク設定。(i) 人間向けの階層・結合構造を持つ表をフラットな形式へ変換することが目標。(ii) それを支える2つのサブタスクとして、行・列単位のヘッダ領域検出とセル単位の役割分類を扱う。}
+  \label{fig:tasks}
+\end{figure*}
+
+% ============================================================
+\section{提案手法：TabularNet}
+% ============================================================
+本論文では、空間情報と関係情報を同時に抽出する統一バックボーン \textbf{TabularNet} を提案する（図\ref{fig:arch}）。TabularNet は以下の3モジュールで構成される。
+\begin{enumerate}
+  \item \textbf{セルレベル特徴抽出}（手作り特徴 ＋ 事前学習 BERT）
+  \item \textbf{表データ表現}（行列表現 ＋ WordNet ベースグラフ表現）
+  \item \textbf{表構造情報マイニング層}（Bi-GRU＆Pooling ＋ GIN）
+\end{enumerate}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[page=3, trim=58pt 532pt 55pt 84pt, clip, width=0.95\textwidth]{2106.03096v2.pdf}
+  \caption{TabularNet の全体アーキテクチャ（原論文 Fig. 3）。セル特徴抽出後、表を「正規化行列」と「WordNetベースグラフ」の2形式で表現し、行・列レベル Bi-GRU＆Pooling（空間エンコーダ）とグラフ畳み込み GIN（関係エンコーダ）を統合した構造情報マイニング層によりセル埋め込みを学習する。}
+  \label{fig:arch}
+\end{figure*}
+
+\subsection{セルレベル特徴抽出（Appendix A）}
+スプレッドシートの各セルから表\ref{tab:features}に示す豊富な特徴量を抽出し、初期セル特徴ベクトル $\mathbf{x}_{ij}$ を構成する。特に以下の4点に工夫がある。
+\begin{itemize}
+  \item \textbf{色情報（Colors）}：ARGB の4チャネルを $[0,1]$（$/255$）にスケーリングして情報損失を抑える。
+  \item \textbf{相対座標（Coordinates）}：表サイズが不特定なため、左上と右下を2つのアンカー点とする4次元位置ベクトル $[rt, ct, rb, cb]$ を採用。
+  \item \textbf{指数減衰行・列番号（Decayed Row/Col Number）}：データ領域の行・列は一般に並び替え不変（permutation invariant）であり、絶対位置の重要性が低い。そこで次式によりデータ領域側の位置情報を減衰させ、ヘッダ付近の位置情報のみを保持する：
+  \begin{equation*}
+    \mathrm{decayed}_{\mathrm{row}} = e^{-\mathrm{row}}, \qquad \mathrm{decayed}_{\mathrm{col}} = e^{-\mathrm{col}}
+  \end{equation*}
+  \item \textbf{事前学習 BERT 埋め込み}：セル内テキストの意味表現として 768 次元の BERT 埋め込みを抽出（テキストを含まないセルはゼロベクトル）。
+\end{itemize}
+
+\begin{table}[t]
+  \centering
+  \caption{セルレベル特徴量の一覧（原論文 Table 4 の要約）}
+  \label{tab:features}
+  \scriptsize
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{@{}lp{5.7cm}@{}}
+    \toprule
+    \textbf{カテゴリ} & \textbf{主な特徴量（データ型）} \\
+    \midrule
+    Text & テキスト長(int), 空か(bool), 数字比率(float), \texttt{\%}/\texttt{.}有無(bool) \\
+    Text Format & 数値/日時/割合/通貨/テキスト/その他の判定(各bool) \\
+    Cell Format & 背景色(ARGB), 上下左右罫線の有無(bool)および色(ARGB) \\
+    Font Format & 文字色(ARGB), 太字(bool), フォントサイズ(float), 下線(bool) \\
+    Others & 高さ/幅(正規化), 数式有無, インデント, 相対座標$[rt,ct,rb,cb]$, 指数減衰行・列番号($e^{-\mathrm{row}}, e^{-\mathrm{col}}$) \\
+    Text Emb. & 事前学習済み BERT 埋め込み（768次元） \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{表データ表現（行列表現 ＋ WordNet グラフ）}
+\paragraph{行列表現（Matrix Representation）}
+空間操作を適用するため表を行列として表現する。実世界の表には書式整形のための\textbf{結合セル（merged cells）}が多用されるが、そのままでは行列演算の妨げになるため、\textbf{Normalize 操作}によって結合セルを同一特徴を持つ個別セルに分割・整列させる。
+
+\paragraph{WordNet ベースグラフ表現（WordNet Based Graph）}
+行列表現では、ヘッダ領域において空間的に離れたセル間の並列・階層関係を捉えにくい。著者らが既存スプレッドシートデータセットを調査したところ、\textbf{ヘッダセルの 50.2\% がテキストを含むのに対し、データセルはわずか 6.5\%} であった。すなわち、ヘッダ内の並列・階層関係はセルのテキスト意味類似性に強く現れる。
+
+そこで、英語の語彙データベース \textbf{WordNet}（名詞が同義語集合 synset ごとに階層木構造をなす）を用いてセル間の意味グラフを構築する（アルゴリズム枠参照）。
+
+\begin{algobox}{WordNet ベースグラフ構築アルゴリズム（Alg. 1 \& 2）}
+  \textbf{Step 1: 単語集合 $WS(x)$ の生成（Alg. 1）}\\
+  表 $X$ の各セル $x$ に対し、セル内テキストの各単語 $w_i$ の WordNet synset $S(w_i)$ から上位最大 $\eta$ 個の同義語 $S(w_i)[0], \dots, S(w_i)[\eta-1]$ を抽出し $WS(x)$ に追加する（曖昧性低減と計算コスト削減のため $\eta$ で制限）。\\[3pt]
+  \textbf{Step 2: グラフ $G$ のエッジ構築（Alg. 2）}\\
+  異なるセル $x, y$ の単語ペア $(i \in WS(x),\, j \in WS(y))$ に対し、WordNet 木 $T$ 上で以下2条件を満たす場合、セル間にエッジを追加する：
+  \begin{enumerate}[leftmargin=1.4em, itemsep=0.5pt, topsep=1pt]
+    \item $i$ と $j$ が WordNet 木 $T$ の\textbf{同じ階層（深さ）}にあること。
+    \item $(i, j)$ の\textbf{最小共通祖先（LCA）}が、$(i, j)$ より\textbf{ $\epsilon$ 層以内の上位}にあること（全名詞がルート ``Entity'' を共有するため、意味が乖離しすぎるペアを除外）。
+  \end{enumerate}
+\end{algobox}
+
+\subsection{構造情報マイニング層（Structure Information Mining Layer）}
+行列とグラフの2表現に対し、空間・関係エンコーダを並列に適用する。この層は複数段スタック可能である。
+
+\subsubsection*{1) 空間情報エンコーダ（Spatial Information Encoder）}
+\paragraph{行・列レベル Bi-GRU}
+ヘッダ領域は通常、表の上端または左端に配置される。そのため、行方向（左$\to$右と右$\to$左）および列方向（上$\to$下と下$\to$上）の双方向から系列を走査する \textbf{Bi-GRU}（行・列で別パラメータ、3層リカレント層）を適用すると、ヘッダとデータの\textbf{領域接合部（Region Junction）}で双方向の隠れ状態に大きな差異が生じ、高い領域識別性が得られる。
+
+位置 $(i, j)$ のセル $C_{ij}$ の特徴ベクトルを $\mathbf{x}_{ij}$ とすると、行方向 Bi-GRU から左右の隠れ状態 $\mathbf{h}_{ij}^l, \mathbf{h}_{ij}^r$、列方向 Bi-GRU から上下の隠れ状態 $\mathbf{h}_{ij}^t, \mathbf{h}_{ij}^b$ を得る。最終的な Bi-GRU 表現 $\mathbf{h}_{ij}^g$ は次式で計算される（$\oplus$ はベクトル連結、$\sigma$ は ReLU）：
+\begin{equation}
+  \mathbf{h}_{ij}^g = \sigma\!\left(\mathbf{W}_r^b(\mathbf{h}_{ij}^l \oplus \mathbf{h}_{ij}^r) + \mathbf{b}_r^b\right) \oplus \sigma\!\left(\mathbf{W}_c^b(\mathbf{h}_{ij}^b \oplus \mathbf{h}_{ij}^t) + \mathbf{b}_c^b\right)
+\end{equation}
+
+\paragraph{行・列レベル平均プーリング}
+各行・各列の大域的な統計傾向（データ型の一貫性など、特にヘッダ判定に有益）を捉えるため、MLP（ReLU活性化）適用後に平均プーリングを行う（$N_c$ は行内セル数、$N_r$ は列内セル数）：
+\begin{equation}
+  \mathbf{r}_i = \frac{1}{N_c}\sum_{j=1}^{N_c}\mathrm{MLP}(\mathbf{x}_{ij}), \qquad \mathbf{c}_j = \frac{1}{N_r}\sum_{i=1}^{N_r}\mathrm{MLP}(\mathbf{x}_{ij})
+\end{equation}
+最後に Bi-GRU 出力と行・列統計埋め込みを連結し、セル $C_{ij}$ の\textbf{空間埋め込み} $\mathbf{h}_{ij}^s$ とする：
+\begin{equation}
+  \mathbf{h}_{ij}^s = \mathbf{h}_{ij}^g \oplus \mathbf{r}_i \oplus \mathbf{c}_j
+\end{equation}
+
+\subsubsection*{2) 関係情報エンコーダ（Relational Information Encoder）}
+構築した WordNet グラフ上で、GCN の強力な変種である \textbf{GIN（Graph Isomorphism Network）} を2層適用し、近傍セルの情報を集約する：
+\begin{align}
+  \mathbf{h}_{ij}^r(0) &= \mathrm{MLP}^e(\mathbf{x}_{ij}) \\
+  \mathbf{h}_{ij}^r(l+1) &= \mathrm{MLP}^o\!\left((1 + \epsilon)\cdot \mathbf{h}_{ij}^r(l) + \sum_{C_{kt} \in \mathcal{N}(C_{ij})} \mathbf{h}_{kt}^r(l)\right)
+\end{align}
+ここで $\mathcal{N}(C_{ij})$ はグラフ上の近傍ノード集合、$\epsilon$ は学習可能パラメータである。データ領域のセルはテキストを持たず\textbf{孤立ノード}になる場合が多いが、その極端なケースでも上式は $\mathbf{h}_{ij}^r(l+1) = \mathrm{MLP}^o((1+\epsilon)\cdot \mathbf{h}_{ij}^r(l))$ となり MLP と等価に機能するため、全セルの埋め込みが同一ベクトル空間内に一貫して写像される利点がある。
+
+% Place Table 2 early so it lands at top of Page 3 alongside Section 3/4.1
+\begin{table*}[t]
+  \centering
+  \caption{セル役割分類タスクにおける各手法の F1 スコア比較（原論文 Table 1、10回平均 $\pm$ 標準偏差）}
+  \label{tab:cell_cls}
+  \footnotesize
+  \setlength{\tabcolsep}{6pt}
+  \begin{tabular}{@{}lccccc@{}}
+    \toprule
+    \textbf{手法} & \textbf{Macro-F1} & \textbf{Index Name} & \textbf{Index} & \textbf{Value Name} & \textbf{Aggregation} \\
+    \midrule
+    SVM & $0.678 \pm 0.008$ & $0.557 \pm 0.001$ & $0.721 \pm 0.007$ & $0.649 \pm 0.010$ & $0.483 \pm 0.09\phantom{0}$ \\
+    CART & $0.612 \pm 0.004$ & $0.502 \pm 0.002$ & $0.703 \pm 0.001$ & $0.562 \pm 0.002$ & $0.319 \pm 0.003$ \\
+    \midrule
+    FCNN-MT (Our features) & $0.714 \pm 0.003$ & $0.599 \pm 0.001$ & $0.777 \pm 0.001$ & $0.681 \pm 0.001$ & $0.538 \pm 0.001$ \\
+    RNN-PE (Our features) & $0.685 \pm 0.004$ & $0.554 \pm 0.047$ & $0.744 \pm 0.009$ & $0.605 \pm 0.036$ & $0.340 \pm 0.025$ \\
+    RNN-PE & $0.703 \pm 0.005$ & $0.516 \pm 0.040$ & $0.789 \pm 0.006$ & $0.638 \pm 0.027$ & $0.596 \pm 0.023$ \\
+    TAPAS (Our features) & $0.747 \pm 0.007$ & $0.672 \pm 0.023$ & $0.812 \pm 0.005$ & $0.681 \pm 0.006$ & $0.589 \pm 0.008$ \\
+    \midrule
+    TabularNet (w/o Bi-GRU) & $0.732 \pm 0.002$ & $0.623 \pm 0.006$ & $0.813 \pm 0.005$ & $0.684 \pm 0.005$ & $0.587 \pm 0.003$ \\
+    TabularNet (w/o GCN) & $0.776 \pm 0.006$ & $0.701 \pm 0.010$ & $0.835 \pm 0.019$ & $0.715 \pm 0.008$ & $0.639 \pm 0.013$ \\
+    TabularNet & $0.785 \pm 0.010$ & $0.704 \pm 0.018$ & $0.839 \pm 0.020$ & $0.737 \pm 0.014$ & $0.671 \pm 0.008$ \\
+    \rowcolor{HighlightRow}
+    \textbf{TabularNet (Multi-task)} & $\mathbf{0.788 \pm 0.010}$ & $\mathbf{0.709 \pm 0.018}$ & $\mathbf{0.842 \pm 0.020}$ & $\mathbf{0.741 \pm 0.012}$ & $\mathbf{0.678 \pm 0.012}$ \\
+    \bottomrule
+  \end{tabular}
+\end{table*}
+
+\subsection{多様なタスクへの統合とマルチタスク学習}
+構造情報マイニング層の出力はタスクの粒度に応じて柔軟に統合できる。
+\begin{itemize}
+  \item \textbf{セル単位タスク}（セル役割分類）：最終層の空間埋め込みと関係埋め込みを直接連結する。
+  \begin{equation}
+    \mathbf{h}_{ij} = \mathbf{h}_{ij}^s \oplus \mathbf{h}_{ij}^r
+  \end{equation}
+  \item \textbf{行・列単位タスク}（領域検出）：セル表現 $\mathbf{h}_{ij}$ を行または列方向に平均プーリングする。
+  \begin{equation}
+    \mathbf{h}_i^{\text{row}} = \frac{1}{N_c}\sum_{j=1}^{N_c}\mathbf{h}_{ij}, \qquad \mathbf{h}_j^{\text{col}} = \frac{1}{N_r}\sum_{i=1}^{N_r}\mathbf{h}_{ij}
+  \end{equation}
+\end{itemize}
+損失関数は両タスクとも負の対数尤度（交差エントロピー）を用いる。\textbf{マルチタスク学習}では、共通の TabularNet バックボーンにタスク別のデコーダ（3層全結合層）を接続し、各タスクの損失を単純に加算してエンドツーエンドで学習する。
+
+% ============================================================
+\section{実験設定}
+% ============================================================
+\subsection{データセットとタスク}
+Dong et al. (2019) の実世界スプレッドシートデータセット2種を使用する（ミニバッチ学習の便宜上、5,000セル超の巨大表は除外）。いずれも深刻な\textbf{クラス不均衡}を含む。
+\begin{itemize}
+  \item \textbf{セル役割分類データセット}：3,410テーブル（814kセル）。以下5クラスの多クラス分類（先行研究では3クラスのみだったが、本研究では全5クラスで評価）。\textit{Others} は \textit{Index Name} や \textit{Aggregation} の300倍以上存在する。
+    \begin{itemize}[leftmargin=1.1em, itemsep=0.5pt, topsep=1pt]
+      \item \textit{Index Name}：インデックス集合の名称（例：``country''）
+      \item \textit{Index}：データ領域の値を索引付けるセル（例：``China'', ``2013''）
+      \item \textit{Value Name}：データの指標・単位（例：``amount'', ``percent'', ``mL''）
+      \item \textit{Aggregation}：集計演算を示す名称（例：``TOTAL''）
+      \item \textit{Others}（主に Value）：データ領域の値などその他
+    \end{itemize}
+  \item \textbf{領域検出データセット}：6,988テーブル（2.9Mセル）。行単位で Top Header、列単位で Left Header を判定する二値分類。セルの 87.2\% が Others、Header は行の 3.7\%・列の 13.3\% のみ。
+\end{itemize}
+
+\subsection{比較ベースラインと実装詳細}
+\begin{itemize}
+  \item \textbf{ベースライン5手法}：伝統的分類器 \textbf{SVM}・\textbf{CART}、表理解SOTAのRNN系 \textbf{RNN-PE}（セル分類）およびCNN系 \textbf{FCNN-MT}（両タスク）、さらに表QA向け事前学習Transformer \textbf{TAPAS}（表表現エンコーダに本研究の特徴量とタスク損失を適用）。
+  \item \textbf{実験設定}：Train:Val:Test = 7:1:2（固定分割シードで10回実行の平均・標準偏差を報告）。バックボーンは構造情報マイニング層1層（内部に Bi-GRU 3層・GIN 2層、埋め込み次元 128）、デコーダは3層FC。バッチサイズ10テーブル、最大50エポック、AdamW（$\text{lr}=5\times 10^{-4}$、weight decay $5\times 10^{-5}$）、Dropout 0.3、Early stopping（patience 8）、Xavier Normal 初期化。PyTorch および PyTorch-Geometric で実装。
+\end{itemize}
+
+% ============================================================
+\section{実験結果と詳細分析}
+% ============================================================
+論文では6つのリサーチクエスチョン（Q1〜Q6）に沿って定量・定性評価を行っている。なおセル分類では多数派 \textit{Others} の F1 が各手法でほぼ同等となるため、Macro-F1 と残り4クラスの F1 を報告している。
+
+\subsection{Q1・Q2：セル分類・領域検出の有効性とマルチタスク学習}
+表\ref{tab:cell_cls}にセル役割分類、表\ref{tab:region}にヘッダ領域検出の結果を示す。
+\begin{itemize}
+  \item \textbf{セル分類（表\ref{tab:cell_cls}）}：TabularNet は単一タスクで Macro-F1 \textbf{0.785}、マルチタスクで \textbf{0.788} を達成し、最強ベースライン TAPAS（0.747）や FCNN-MT（0.714）を大きく上回った。SVM や CART でも \textit{Index} 自体は特徴量だけで一定程度識別できるが、表構造情報なしでは分離が極めて難しい \textit{Index Name}・\textit{Value Name}・\textit{Aggregation} で TabularNet が圧倒的な差をつけている。
+  \item \textbf{アブレーション分析}：GCN を除いた \texttt{w/o GCN}（0.776）と Bi-GRU を除いた \texttt{w/o Bi-GRU}（0.732）はいずれもフルモデルより低下し、空間・関係の両操作が不可欠であることを示した。特に \texttt{w/o Bi-GRU} でも多くのベースラインを上回っており、WordNet＋GIN による関係モデリングの有効性が裏付けられた。
+  \item \textbf{領域検出と汎用性（表\ref{tab:region}）}：Top Header \textbf{0.933}（Multi-task \textbf{0.940}）、Left Header \textbf{0.912}（Multi-task \textbf{0.921}）で全ベースラインを凌駕。領域検出は行・列レベルの空間構造に強く依存するため、\texttt{w/o Bi-GRU} の性能低下が顕著である。
+  \item \textbf{マルチタスク学習の相乗効果}：両タスクのデータを同時に学習する \textbf{TabularNet (Multi-task)} が、両タスクすべてにおいて単一タスク版を上回っており、統一バックボーンとしての高い汎化性能を示した。
+\end{itemize}
+
+% Place Fig. 3 early so it lands at top of Page 4 alongside Section 4.2/4.3
+\begin{figure*}[t]
+  \centering
+  \includegraphics[page=7, trim=66pt 562pt 63pt 150pt, clip, width=0.90\textwidth]{2106.03096v2.pdf}\\[2pt]
+  {\footnotesize\sffamily (i) GCN モジュールの効果（原論文 Fig. 4）：(a) 正解、(b) w/o GCN（1行目の階層を誤分類）、(c) TabularNet}
+  \vspace{3pt}
+  \includegraphics[page=7, trim=69pt 433pt 63pt 277pt, clip, width=0.90\textwidth]{2106.03096v2.pdf}\\[2pt]
+  {\footnotesize\sffamily (ii) Bi-GRU モジュールの効果（原論文 Fig. 5）：(a) 正解、(b) w/o Bi-GRU（1行目の一部を誤分類）、(c) TabularNet}
+  \caption{アブレーションによる定性的ケーススタディ。(i) GCN は階層間の意味的分離により Index / Index Name の識別に寄与し、(ii) Bi-GRU は同一行・列内の空間的一貫性を保つのに寄与する。}
+  \label{fig:ablation}
+\end{figure*}
+
+\begin{table}[t]
+  \centering
+  \caption{テーブル領域検出タスクの F1 スコア（原論文 Table 2）}
+  \label{tab:region}
+  \scriptsize
+  \setlength{\tabcolsep}{4.5pt}
+  \begin{tabular}{@{}lcc@{}}
+    \toprule
+    \textbf{手法} & \textbf{Top Header} & \textbf{Left Header} \\
+    \midrule
+    SVM & $0.850 \pm 0.003$ & $0.860 \pm 0.010$ \\
+    CART & $0.874 \pm 0.003$ & $0.881 \pm 0.003$ \\
+    FCNN-MT (Our Features) & $0.894 \pm 0.003$ & $0.887 \pm 0.003$ \\
+    TAPAS (Our Features) & $0.909 \pm 0.015$ & $0.871 \pm 0.008$ \\
+    \midrule
+    TabularNet (w/o Bi-GRU) & $0.896 \pm 0.018$ & $0.879 \pm 0.015$ \\
+    TabularNet (w/o GCN) & $0.928 \pm 0.006$ & $0.906 \pm 0.024$ \\
+    TabularNet & $0.933 \pm 0.023$ & $0.912 \pm 0.009$ \\
+    \rowcolor{HighlightRow}
+    \textbf{TabularNet (Multi-task)} & $\mathbf{0.940 \pm 0.014}$ & $\mathbf{0.921 \pm 0.013}$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Q3：グラフ構築手法の比較}
+WordNet ベースグラフの優位性を検証するため、表の空間配置のみに基づく2種類の素朴なグラフ構築法と比較した（表\ref{tab:graph}）。
+\begin{itemize}
+  \item \textbf{Grid}：辺を共有する隣接セル同士を無向エッジで接続。
+  \item \textbf{TlBr}：Grid のエッジのうち「上$\to$下」「左$\to$右」の有向エッジのみを保持。
+\end{itemize}
+結果として、\textbf{WordNet グラフが全4クラスで最高精度}を達成した（特に \textit{Value Name} で Grid 0.672 / TlBr 0.697 $\to$ WordNet \textbf{0.737}）。空間的な隣接関係だけでは不十分であり、語彙的意味関係に基づくグラフ構築の有効性が実証された。
+
+\begin{table}[t]
+  \centering
+  \caption{グラフ構築法によるセル分類 F1 の比較（原論文 Table 3）}
+  \label{tab:graph}
+  \scriptsize
+  \setlength{\tabcolsep}{3.5pt}
+  \begin{tabular}{@{}lcccc@{}}
+    \toprule
+    \textbf{Graph} & \textbf{Index Name} & \textbf{Index} & \textbf{Value Name} & \textbf{Agg.} \\
+    \midrule
+    Grid & $0.667\pm.012$ & $0.823\pm.014$ & $0.672\pm.022$ & $0.641\pm.023$ \\
+    TlBr & $0.689\pm.011$ & $0.829\pm.023$ & $0.697\pm.011$ & $0.651\pm.019$ \\
+    \rowcolor{HighlightRow}
+    \textbf{Wordnet} & $\mathbf{0.704\pm.018}$ & $\mathbf{0.839\pm.020}$ & $\mathbf{0.737\pm.014}$ & $\mathbf{0.671\pm.008}$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Q4・Q5：ケーススタディによる定性的検証}
+図\ref{fig:ablation}に GCN と Bi-GRU それぞれの効果を視覚化した実例、図\ref{fig:cases}に複雑な実世界クロス集計表2例の予測結果と埋め込み可視化を示す。
+
+\begin{itemize}
+  \item \textbf{GCN モジュールの効果（図\ref{fig:ablation}上）}：1行目と2行目が階層ヘッダをなす表において、WordNet エッジにより同一階層内の関連セル同士が結ばれることで埋め込みが近づき、異階層間（リンクなし）は分離される。その結果、\texttt{w/o GCN} では誤分類されていた \textit{Index Name} と \textit{Index} の違いをフルモデルでは正確に識別できた。
+  \item \textbf{Bi-GRU モジュールの効果（図\ref{fig:ablation}下）}：\texttt{w/o Bi-GRU} では1行目のヘッダ内にある2セルを \textit{Value Name} と誤分類しているが、Bi-GRU により同一行・列の空間的文脈が一貫して伝播され、全セルを正確に分類できた。
+  \item \textbf{複雑なクロス集計表への適用（図\ref{fig:cases}）}：
+    \begin{itemize}[leftmargin=1.1em, itemsep=0.5pt, topsep=1pt]
+      \item \textbf{Case A}：上部に3層の階層構造を持つ典型的なクロス集計表であり、TabularNet は\textbf{全セルを完全に予測}した。
+      \item \textbf{Case B}：各行を2つの \textit{Index} 列が先導し、境界が曖昧な極めて難度の高い表。TabularNet は第2列の大部分を正確に予測した。これは (1) 列全体の一意性（Index の前提条件）の把握、(2) 第2列の最下部が集計セル ``TOTAL'' に結合されているという大域構造の把握による。一方、一部の \textit{Index} と \textit{Value Name} の微妙な区別に誤分類が残っており、後処理ルール等との併用やさらなるモデル改善の余地がある。
+    \end{itemize}
+\end{itemize}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[page=8, trim=54pt 533pt 67pt 84pt, clip, width=0.95\textwidth]{2106.03096v2.pdf}
+  \caption{複雑なクロス集計表に対するセル役割予測と t-SNE による埋め込み可視化（原論文 Fig. 6）。Case A では全セルを正確に予測。Case B のように人間でも判断が繊細な複数 Index 列を含む表でも大半を正確に捉え、右側の t-SNE 可視化ではヘッダ系セルとデータセル、および各セル役割が明瞭にクラスタリングされている。}
+  \label{fig:cases}
+\end{figure*}
+
+\subsection{Q6：学習済みセル埋め込みの識別性}
+分類器直前のセル表現を t-SNE で2次元可視化したところ、単一テーブル内（図\ref{fig:cases}右）でヘッダ領域のセルとデータセル（\textit{Others}）が明瞭に分離され、同一役割のセルが密にクラスタを形成した。さらにテストセットからランダムに選んだ\textbf{50テーブルの全セルを同時に可視化}しても（原論文 Fig. 7）、異なるテーブルに属する同一役割のセル同士が埋め込み空間上でまとまって分布しており、テーブルを横断する一貫した表現を獲得できていることが確認された。
+
+% ============================================================
+\section{結論と今後の課題・考察}
+% ============================================================
+\subsection{結論と今後の展望}
+本研究は、表形式データの\textbf{空間情報}（行・列 Bi-GRU ＋ 平均プーリング）と\textbf{関係情報}（WordNet ベースグラフ ＋ GIN）を同時にモデル化する統一バックボーン \textbf{TabularNet} を提案した。セル単位分類・行/列単位領域検出・マルチタスク学習のいずれにおいても既存 SOTA を大幅に上回る性能を示した。
+
+著者らは今後の課題として、(1) より多様な表理解タスクにおける表現力のさらなる検証、(2) 大量のラベルなし表データを活用するための\textbf{事前学習損失（Pretrained loss）との統合}を挙げている。
+
+\vspace{4pt}
+\begin{center}
+  \captionof{table}{TabularNet の構成要素と役割の総括}
+  \label{tab:summary}
+  \scriptsize
+  \setlength{\tabcolsep}{3.5pt}
+  \begin{tabular}{@{}lp{2.4cm}p{3.0cm}@{}}
+    \toprule
+    \textbf{要素} & \textbf{対象とする情報} & \textbf{主な役割・効果} \\
+    \midrule
+    BERT + 手作り特徴 & セル内容・書式・位置 & 意味と視覚書式、指数減衰位置でヘッダ付近を強調 \\
+    Normalize 行列 & 結合セルの整列 & 空間演算（Bi-GRU/Pool）を適用可能にする \\
+    行・列 Bi-GRU & 局所空間・境界変化 & 領域接合部（ヘッダ/データ境界）の識別性を確保 \\
+    行・列 Pooling & 行・列の大域統計 & 同一行/列のデータ型一貫性や一意性を集約 \\
+    WordNet グラフ + GIN & 階層・並列の意味関係 & 空間的に離れたヘッダ同士の意味関係を伝播（孤立ノードも安定） \\
+    \bottomrule
+  \end{tabular}
+\end{center}
+
+\newpage
+
+\begin{pointbox}{輪講・議論に向けたポイント（強みと限界）}
+  \begin{itemize}[leftmargin=1.2em, itemsep=1.5pt, topsep=1pt]
+    \item \textbf{設計の巧みさ}：データセルの置換不変性に着目した指数減衰位置特徴（$e^{-\mathrm{row}}, e^{-\mathrm{col}}$）、孤立ノードでも MLP として振る舞う GIN の性質、そして「ヘッダの 50.2\% はテキストを持つがデータセルは 6.5\%」というデータ観察に基づく WordNet グラフ設計など、表データ特有の性質に根ざした帰納バイアスが機能している。
+    \item \textbf{潜在的な制約}：グラフ構築が英語語彙データベース \textbf{WordNet} の名詞階層に依存しているため、多言語（日本語など）・専門用語・略語・数値コード主体のヘッダではエッジが疎になる懸念がある。また、5,000セル超の巨大表へのスケーラビリティや、Case B で見られた \textit{Index} と \textit{Value Name} の曖昧な境界の解消は今後の改善点として興味深い。
+  \end{itemize}
+\end{pointbox}
+
+\subsection{主要参考文献（関連ベースライン・基盤技術）}
+{\scriptsize
+\begin{itemize}[leftmargin=1.1em, itemsep=1pt, topsep=1pt]
+  \item Dong et al. (NeurIPS Workshop 2019): \textit{Semantic Structure Extraction for Spreadsheet Tables with a Multi-task Learning Architecture}（\textbf{FCNN-MT} および本実験のデータセット元）
+  \item Dong et al. (AAAI 2019): \textit{TableSense: Spreadsheet Table Detection with CNNs}（セル特徴量設計のベース）
+  \item Gol et al. (ICDM 2019): \textit{Tabular Cell Classification Using Pre-Trained Cell Embeddings}（\textbf{RNN-PE}）
+  \item Herzig et al. (2020): \textit{TAPAS: Weakly Supervised Table Parsing via Pre-training}（\textbf{TAPAS}）
+  \item Xu et al. (ICLR 2019): \textit{How Powerful are Graph Neural Networks?}（\textbf{GIN}）
+\end{itemize}
+}
+
+\end{document}
