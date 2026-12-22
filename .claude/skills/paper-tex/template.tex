@@ -1,0 +1,160 @@
+%==============================================================================
+% 論文 日本語版テンプレート（LuaLaTeX / A4 / 2段組 / 白黒）
+%
+% 使い方: skill paper-tex の手順に従い、このファイルを <略称>_resume.tex に
+%         コピーして内容を置き換える。TODO が 1 つも残らないようにする。
+% ビルド: latexmk -lualatex -interaction=nonstopmode <略称>_resume.tex
+%
+% 注意  : 色を使うパッケージ・命令（xcolor, tcolorbox, \color, \rowcolor 等）を
+%         追加しない。体裁の規則は CLAUDE.md の「2. 体裁」を参照。
+%==============================================================================
+\documentclass[a4paper,10pt,twocolumn]{ltjsarticle}
+
+\usepackage[top=20mm,bottom=20mm,left=17mm,right=17mm,columnsep=8mm]{geometry}
+\usepackage[haranoaji]{luatexja-preset}   % 和文: 原ノ味明朝 / 原ノ味角ゴシック（TeX Live 同梱）
+\usepackage{amsmath}
+\usepackage{newtxtext,newtxmath}          % 欧文・数式: Times 系
+\usepackage{bm}
+\usepackage{graphicx}
+\usepackage{booktabs,multirow,array}
+\usepackage{caption}
+\usepackage{enumitem}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,fit}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage[hidelinks]{hyperref}          % リンクは黒・枠なし
+
+% ---- 図表キャプション: 図は下、表は上 ----
+\captionsetup{font=small,labelsep=quad}
+\captionsetup[table]{position=above}
+\captionsetup[figure]{position=below}
+
+% ---- 白黒グラフ用: 線種とマーカーで系列を区別する（pgfplots） ----
+\pgfplotsset{
+  every axis/.append style={font=\footnotesize, line width=0.5pt},
+  cycle list={
+    {black,solid,mark=*},
+    {black,dashed,mark=square*},
+    {black,dotted,mark=triangle*},
+    {black!60,solid,mark=o},
+    {black!60,dashed,mark=square}
+  }
+}
+
+% ---- 図の文字: 日本語の図中ラベル用 ----
+\tikzset{
+  box/.style={draw, rectangle, minimum height=7mm, inner sep=3pt,
+              align=center, font=\footnotesize\gtfamily},
+  >={Stealth[length=2mm]}
+}
+
+% ---- 用語解説の仕組み（CLAUDE.md「5. 用語解説」） ----
+% \term{key}{語}        本文で用語に使う。その語の初出にだけ † を付ける。
+% \glossitem{key}{語}{原語}{説明}  付録の用語解説に 1 件ずつ書く（原語が無ければ空 {}）。
+% key は ASCII のみ。\term と \glossitem の key を一致させる（check.py が照合する）。
+% 著者の注記記号に † を使わないこと（用語の印と区別がつかなくなる）。
+\newcommand{\term}[2]{%
+  \ifcsname termseen@#1\endcsname #2\else
+    #2\ensuremath{^{\dagger}}\expandafter\gdef\csname termseen@#1\endcsname{}%
+  \fi}
+\newcommand{\glossitem}[4]{%
+  \par\noindent{\gtfamily\bfseries #2}%
+  \ifx\relax#3\relax\else（#3）\fi
+  \hspace{1\zw}#4\par}
+
+% ---- 1ページ目の脚注（番号なし） ----
+\newcommand{\blfootnote}[1]{%
+  \begingroup\renewcommand{\thefootnote}{}\footnotetext{#1}\endgroup}
+
+% ---- 概要（2段にまたがる幅で組む） ----
+\newenvironment{paperabstract}
+  {\begin{center}\begin{minipage}{0.9\textwidth}\small\noindent
+   {\gtfamily\bfseries 概要}\hspace{1\zw}\ignorespaces}
+  {\end{minipage}\end{center}}
+
+\hypersetup{pdftitle={TODO: 邦題}, pdfauthor={TODO: 原論文の著者}}
+
+\begin{document}
+
+\twocolumn[{%
+  \begin{center}
+    {\Large\gtfamily\bfseries TODO: 邦題\par}
+    \vspace{2mm}
+    {\large TODO: Original Title\par}
+    \vspace{3mm}
+    {\normalsize TODO: Author One$^{1}$, Author Two$^{2}$\par}
+    \vspace{1mm}
+    {\small $^{1}$TODO: 所属 \quad $^{2}$TODO: 所属\par}
+  \end{center}
+  \vspace{1mm}
+  \begin{paperabstract}
+    TODO: 原論文の Abstract の日本語訳。
+    \par\smallskip\noindent
+    {\gtfamily\bfseries キーワード}\hspace{1\zw}TODO: キーワード1，キーワード2
+  \end{paperabstract}
+  \vspace{2mm}
+}]
+
+\blfootnote{本稿は次の論文の日本語訳（抄訳）である。
+  TODO: 著者，題名，掲載誌・会議名，年，arXiv/DOI．}
+
+\section{はじめに}
+TODO: 本文は散文の段落で書く。用語は\term{sample}{用語の例}のように最初の 1 回だけ印が付く。
+2 回目以降は\term{sample}{用語の例}となり印は付かない。
+
+\section{手法}
+\subsection{概要}
+TODO: 図~\ref{fig:overview} に全体像を示す。式~(\ref{eq:sample}) は原論文の記号をそのまま用いる。
+\begin{equation}
+  \bm{y} = f(\bm{x};\,\theta)
+  \label{eq:sample}
+\end{equation}
+
+\begin{figure}[t]
+  \centering
+  \begin{tikzpicture}[node distance=5mm]
+    \node[box] (a) {TODO\\入力};
+    \node[box, right=of a] (b) {TODO\\処理};
+    \node[box, right=of b] (c) {TODO\\出力};
+    \draw[->] (a) -- (b);
+    \draw[->] (b) -- (c);
+  \end{tikzpicture}
+  \caption{TODO: 図の日本語キャプション（原論文 図 N に基づく）}
+  \label{fig:overview}
+\end{figure}
+
+\section{実験}
+TODO: 表~\ref{tab:result} に結果を示す。数値は原論文のまま転記する。
+
+\begin{table}[t]
+  \centering
+  \caption{TODO: 表の日本語キャプション（原論文 表 N に基づく）}
+  \label{tab:result}
+  \small
+  \begin{tabular}{@{}lcc@{}}
+    \toprule
+    手法 & TODO & TODO \\
+    \midrule
+    TODO & TODO & TODO \\
+    TODO & TODO & TODO \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\section{むすび}
+TODO: 原論文の結論を訳す。原論文にない評価や感想は書かない。
+
+% 本文で引用した文献だけを、原論文の番号のまま \bibitem[番号]{ref番号} で書く。
+% 書誌情報は原文のまま（題名を訳さない）。
+\begin{thebibliography}{99}\small
+  \bibitem[1]{ref1} TODO: 原論文の参考文献を原文のまま記載する。
+\end{thebibliography}
+
+\appendix
+\section{用語解説}
+本文中に† を付した語（初出のみ）と、その他の専門的な語を初出順に説明する。
+本節は原論文には含まれない訳注である。
+\glossitem{sample}{用語の例}{example term}{TODO: 一般に確立した定義を 1〜3 文で書く。}
+
+\end{document}
