@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<!--
+  論文 日本語版テンプレート（HTML / A4 / 2段組 / 白黒）
+
+  使い方: skill paper-html の手順に従い、<略称>_resume.html にコピーして内容を置き換える。
+          TODO が 1 つも残らないようにする。このコメントは消してよい。
+  ビルド: python3 -I .claude/skills/paper-html/build.py <略称>_resume.html [画像フォルダ]
+
+  注意  : style の @media screen より前は印刷用の体裁。色・囲み枠・背景色を足さない。
+          用語は初出も 2 回目以降も gloss-ref で囲み、† は初出にだけ付ける。
+          著者の注記記号に † を使わない（用語の印と区別がつかなくなる）。
+-->
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <title>TODO: 邦題</title>
+  <meta name="author" content="TODO: 原論文の著者（原綴り、カンマ区切り）">
+  <style>
+    @page {
+      size: A4 portrait;
+      margin: 18mm 17mm 18mm 17mm;
+      @bottom-center {
+        content: counter(page);
+        font-family: "Liberation Serif", "Noto Serif CJK JP", serif;
+        font-size: 9pt;
+        color: #000;
+      }
+    }
+
+    /* 1 ページ目の脚注（原論文の書誌と抄訳の旨）。本文末の .screen-footnote と同じ内容にする。
+       脚注が長くて切れるときは margin-bottom を増やす。 */
+    @page :first {
+      margin-bottom: 25mm;
+      @bottom-left {
+        content: "本稿は次の論文の日本語訳（抄訳）である。TODO: 著者, 題名, 掲載誌・会議名, 年 (arXiv/DOI).";
+        font-family: "Liberation Serif", "Noto Serif CJK JP", serif;
+        font-size: 6.8pt;
+        line-height: 1.32;
+        color: #000;
+        text-align: left;
+        vertical-align: top;
+        border-top: 0.5pt solid #000;
+        padding-top: 2mm;
+        margin-top: 2mm;
+        width: 155mm;
+      }
+      @bottom-right {
+        content: counter(page);
+        font-family: "Liberation Serif", "Noto Serif CJK JP", serif;
+        font-size: 9pt;
+        color: #000;
+        vertical-align: bottom;
+      }
+      @bottom-center {
+        content: none;
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      color: #000;
+      background: #fff;
+      font-family: "Liberation Serif", "Noto Serif CJK JP", serif;
+      font-size: 9.2pt; /* 13Q。ltjsarticle 10pt の和文の実寸と同じ */
+      line-height: 1.44;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    a {
+      color: #000;
+      text-decoration: none;
+    }
+
+    /* Title & Abstract (full-width header above 2-column body) */
+    .title-block {
+      text-align: center;
+      margin-bottom: 3.5mm;
+    }
+
+    .title-ja {
+      font-family: "Liberation Sans", "Noto Sans CJK JP", sans-serif;
+      font-size: 13.5pt;
+      font-weight: 700;
+      line-height: 1.32;
+      margin: 0 0 1.8mm 0;
+    }
+
+    .title-en {
+      font-family: "Liberation Serif", "Noto Serif CJK JP", serif;
+      font-size: 10.5pt;
+      font-weight: 400;
+      line-height: 1.3;
+      margin: 0 0 2.5mm 0;
+    }
+
+    .authors {
+      font-size: 8.6pt;
+      line-height: 1.4;
+      margin: 0 0 1mm 0;
+    }
+
+    .affiliation {
+      font-size: 8.2pt;
+      margin: 0;
+    }
+
+    .abstract {
+      width: 92%;
+      margin: 2.5mm auto 4.5mm auto;
+      font-size: 8.5pt;
+      line-height: 1.48;
+      text-align: justify;
+      text-justify: inter-ideograph;
+    }
+
+    .abstract-label {
+      font-family: "Liberation Sans", "Noto Sans CJK JP", sans-serif;
+      font-weight: 700;
+      margin-right: 1em;
+    }
+
+    /* Two-column main content */
+    .columns {
+      column-count: 2;
+      column-gap: 8mm;
+      column-fill: auto;
+    }
+
+    h2 {
+      font-family: "Liberation Sans", "Noto Sans CJK JP", sans-serif;
+      font-size: 10.5pt;
+      font-weight: 700;
+      margin: 4.5mm 0 1.8mm 0;
+      line-height: 1.3;
+      break-after: avoid;
+      page-break-after: avoid;
+    }
+
+    .columns > h2:first-child {
+      margin-top: 0;
+    }
+
+    h3 {
+      font-family: "Liberation Sans", "Noto Sans CJK JP", sans-serif;
+      font-size: 9.5pt;
+      font-weight: 700;
+      margin: 3.2mm 0 1.2mm 0;
+      line-height: 1.3;
+      break-after: avoid;
+      page-break-after: avoid;
+    }
+
+    p {
+      margin: 0 0 1.2mm 0;
+      text-indent: 1em;
+      text-align: justify;
+      text-justify: inter-ideograph;
+      orphans: 2;
+      widows: 2;
+    }
+
+    p.noindent {
+      text-indent: 0;
+    }
+
+    ol.contrib {
+      margin: 1.5mm 0 2mm 0;
+      padding-left: 1.6em;
+      text-align: justify;
+      text-justify: inter-ideograph;
+    }
+
+    ol.contrib li {
+      margin-bottom: 0.8mm;
+    }
+
+    sup {
+      font-size: 0.7em;
+      line-height: 0;
+      vertical-align: super;
+    }
+
+    /* Math */
+    math {
+      font-family: "DejaVu Math TeX Gyre", "Liberation Serif", serif;
+      font-size: 9.2pt;
+    }
+
+    table.booktabs math,
+    ol.refs math,
+    .gloss-item math,
+    figcaption math,
+    .table-caption math {
+      font-size: 1em;
+    }
+
+    .eq-row.compact math {
+      font-size: 8.4pt;
+    }
+
+    .eq-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 2mm 0;
+      break-inside: avoid;
+    }
+
+    .eq-formula {
+      flex: 1;
+      text-align: center;
+    }
+
+    .eq-num {
+      font-size: 9pt;
+      margin-left: 2mm;
+      white-space: nowrap;
+    }
+
+    /* Tables (booktabs monochrome style, caption above) */
+    .table-wrap {
+      margin: 3.2mm 0;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    .table-caption {
+      font-size: 8.2pt;
+      line-height: 1.4;
+      margin: 0 0 1.4mm 0;
+      text-indent: 0;
+      text-align: justify;
+    }
+
+    table.booktabs {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 7.3pt;
+      line-height: 1.35;
+      border-top: 1pt solid #000;
+      border-bottom: 1pt solid #000;
+    }
+
+    table.booktabs.results tbody td:first-child {
+      white-space: nowrap;
+    }
+
+    table.booktabs thead th {
+      font-weight: 400;
+      border-bottom: 0.5pt solid #000;
+      padding: 1.2mm 0.8mm;
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    table.booktabs thead th:first-child {
+      text-align: left;
+    }
+
+    table.booktabs tbody td {
+      padding: 0.85mm 0.8mm;
+      vertical-align: top;
+      text-align: right;
+    }
+
+    table.booktabs tbody td:first-child {
+      text-align: left;
+    }
+
+    table.booktabs.kv tbody td,
+    table.booktabs.kv thead th {
+      text-align: left;
+    }
+
+    table.booktabs tr.midrule td {
+      border-top: 0.5pt solid #000;
+      padding-top: 1.1mm;
+    }
+
+    table.booktabs tr.subhead td {
+      border-bottom: 0.5pt solid #000;
+      padding-bottom: 1.1mm;
+      text-align: left;
+    }
+
+    table.booktabs tr.group-sep td {
+      padding-top: 1.6mm;
+    }
+
+    /* Figures (caption below) */
+    figure {
+      margin: 3.2mm 0;
+      padding: 0;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    figure.wide {
+      column-span: all;
+      margin: 3.5mm 0 4mm 0;
+    }
+
+    figure svg {
+      display: block;
+      margin: 0 auto;
+      max-width: 100%;
+      height: auto;
+    }
+
+    figcaption {
+      font-size: 8.2pt;
+      line-height: 1.4;
+      margin-top: 1.4mm;
+      text-align: justify;
+    }
+
+    /* References */
+    ol.refs {
+      list-style: none;
+      margin: 1.5mm 0 3mm 0;
+      padding: 0;
+      font-size: 7.6pt;
+      line-height: 1.38;
+    }
+
+    ol.refs li {
+      position: relative;
+      padding-left: 2.3em;
+      margin-bottom: 0.75mm;
+      text-align: justify;
+    }
+
+    ol.refs li .ref-num {
+      position: absolute;
+      left: 0;
+      width: 2.1em;
+      text-align: left;
+    }
+
+    /* Glossary */
+    .gloss-intro {
+      font-size: 8.5pt;
+      text-indent: 0;
+      margin-bottom: 2mm;
+    }
+
+    .gloss-item {
+      font-size: 8.3pt;
+      line-height: 1.38;
+      text-indent: 0;
+      margin: 0 0 1mm 0;
+      text-align: justify;
+      text-justify: inter-ideograph;
+    }
+
+    .gloss-term {
+      font-family: "Liberation Sans", "Noto Sans CJK JP", sans-serif;
+      font-weight: 700;
+    }
+
+    .gloss-sep {
+      display: inline-block;
+      width: 0.8em;
+    }
+
+    /* SVG typography */
+    .svg-sans {
+      font-family: "Liberation Sans", "Noto Sans CJK JP", sans-serif;
+      fill: #000;
+    }
+
+    .svg-serif {
+      font-family: "Liberation Serif", "Noto Serif CJK JP", serif;
+      fill: #000;
+    }
+
+    /* ---- Web (screen) view & interactive glossary tooltips ---- */
+    .web-toolbar,
+    #gloss-tooltip {
+      display: none;
+    }
+
+    @media screen {
+      html, body {
+        background: #ededed;
+        min-height: 100vh;
+      }
+
+      .web-toolbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        position: sticky;
+        top: 0;
+        z-index: 100;
+        background: #fff;
+        border-bottom: 1px solid #d4d4d4;
+        padding: 8px 20px;
+        font-family: "Liberation Sans", "Noto Sans CJK JP", sans-serif;
+        font-size: 12.5px;
+        color: #111;
+      }
+
+      .web-toolbar-left,
+      .web-toolbar-right {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+
+      .web-toolbar a,
+      .web-toolbar button {
+        font-family: inherit;
+        font-size: 12px;
+        color: #111;
+        background: #fff;
+        border: 1px solid #888;
+        border-radius: 3px;
+        padding: 4px 10px;
+        cursor: pointer;
+        text-decoration: none;
+      }
+
+      .web-toolbar a:hover,
+      .web-toolbar button:hover {
+        background: #111;
+        color: #fff;
+        border-color: #111;
+      }
+
+      .web-hint {
+        color: #444;
+        font-size: 11.5px;
+      }
+
+      .paper-sheet {
+        max-width: 210mm;
+        margin: 18px auto 36px auto;
+        padding: 18mm 17mm;
+        background: #fff;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.12);
+      }
+
+      body.single-col .columns {
+        column-count: 1;
+      }
+
+      body.single-col .paper-sheet {
+        max-width: 820px;
+      }
+
+      .screen-footnote {
+        display: block;
+        margin-top: 8mm;
+        padding-top: 2.5mm;
+        border-top: 0.5pt solid #000;
+        font-size: 7.5pt;
+        line-height: 1.4;
+        color: #222;
+      }
+
+      .gloss-ref {
+        border-bottom: 1px dotted #555;
+        cursor: help;
+        transition: background-color 0.12s ease;
+      }
+
+      .gloss-ref:hover,
+      .gloss-ref:focus {
+        background: #ececec;
+        border-bottom: 1px solid #000;
+        outline: none;
+      }
+
+      .gloss-item.gloss-highlight {
+        background: #ececec;
+        transition: background-color 0.6s ease;
+      }
+
+      #gloss-tooltip {
+        display: block;
+        position: fixed;
+        z-index: 9999;
+        max-width: 340px;
+        padding: 9px 12px;
+        background: #fff;
+        color: #000;
+        border: 1px solid #222;
+        border-radius: 3px;
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.18);
+        font-family: "Liberation Serif", "Noto Serif CJK JP", serif;
+        font-size: 8.8pt;
+        line-height: 1.48;
+        text-align: left;
+        pointer-events: none;
+        opacity: 0;
+        visibility: hidden;
+        transition: opacity 0.12s ease;
+      }
+
+      #gloss-tooltip.visible {
+        opacity: 1;
+        visibility: visible;
+      }
+
+      #gloss-tooltip .tt-head {
+        font-family: "Liberation Sans", "Noto Sans CJK JP", sans-serif;
+        font-weight: 700;
+        font-size: 9pt;
+        margin-bottom: 3px;
+        border-bottom: 1px solid #ddd;
+        padding-bottom: 2px;
+      }
+
+      #gloss-tooltip .tt-note {
+        margin-top: 4px;
+        font-family: "Liberation Sans", "Noto Sans CJK JP", sans-serif;
+        font-size: 7.4pt;
+        color: #555;
+      }
+    }
+
+    @media print {
+      .web-toolbar,
+      #gloss-tooltip,
+      .screen-footnote {
+        display: none !important;
+      }
+
+      .paper-sheet {
+        max-width: none;
+        margin: 0;
+        padding: 0;
+        box-shadow: none;
+        background: #fff;
+      }
+
+      .gloss-ref {
+        border-bottom: none !important;
+        background: transparent !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <nav class="web-toolbar" aria-label="表示操作">
+    <div class="web-toolbar-left">
+      <a href="../../index.html">論文一覧</a>
+      <span class="web-hint">点線のある用語にカーソルを合わせると解説を表示します（クリックで用語解説へ移動）</span>
+    </div>
+    <div class="web-toolbar-right">
+      <button type="button" id="toggle-layout">1段組に切替</button>
+      <a href="TODO_resume.pdf" target="_blank">PDF版</a>
+      <a href="TODO_original.pdf" target="_blank">原論文PDF</a>
+    </div>
+  </nav>
+
+  <div class="paper-sheet">
+
+  <header class="title-block">
+    <h1 class="title-ja">TODO: 邦題</h1>
+    <div class="title-en">TODO: Original Title</div>
+    <div class="authors">TODO: Author One<sup>1</sup>, Author Two<sup>2</sup></div>
+    <div class="affiliation"><sup>1</sup>TODO: 所属 &emsp; <sup>2</sup>TODO: 所属</div>
+  </header>
+
+  <!-- キーワードは原論文にあるときだけ書く。なければ <br> 以降を消す。 -->
+  <section class="abstract">
+    <span class="abstract-label">概要</span>TODO: 原論文の Abstract の日本語訳。<br>
+    <span class="abstract-label">キーワード</span>TODO: キーワード1，キーワード2
+  </section>
+
+  <main class="columns">
+
+    <h2>1. はじめに</h2>
+    <p>TODO: 本文は散文の段落で書く。用語は<span class="gloss-ref" tabindex="0" data-gloss="sample">用語の例</span><sup>†</sup>（example term）のように、最初の 1 回だけ印と原語を付ける。2 回目以降の<span class="gloss-ref" tabindex="0" data-gloss="sample">用語の例</span>には印を付けない。文献は [1] のように原論文の番号で引用する。</p>
+
+    <h2>2. 手法</h2>
+    <h3>2.1 概要</h3>
+    <p>TODO: 図 1 に全体像を示す。式 (1) は原論文の記号をそのまま用いる。</p>
+    <!-- 太字の変数は数学用太字の文字（𝐱, 𝐖 など）で書く。Chrome は mathvariant="bold" を無視する。 -->
+    <div class="eq-row">
+      <div class="eq-formula">
+        <math display="block">
+          <mi>𝐲</mi><mo>=</mo><mi>f</mi><mo>(</mo><mi>𝐱</mi><mo>;</mo><mi>θ</mi><mo>)</mo>
+        </math>
+      </div>
+      <div class="eq-num">(1)</div>
+    </div>
+
+    <!-- 描き直す図。1 段幅は figure、2 段抜きは figure.wide（段落の切れ目に置く）。 -->
+    <figure>
+      <svg viewBox="0 0 320 50" width="100%" aria-label="TODO: 図の内容">
+        <defs>
+          <marker id="arr" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 8 4 L 0 7 z" fill="#000"/>
+          </marker>
+        </defs>
+        <rect x="5" y="7" width="86" height="36" fill="#fff" stroke="#000"/>
+        <text x="48" y="29" text-anchor="middle" font-size="11" class="svg-sans">TODO: 入力</text>
+        <line x1="91" y1="25" x2="116" y2="25" stroke="#000" marker-end="url(#arr)"/>
+        <rect x="117" y="7" width="86" height="36" fill="#e6e6e6" stroke="#000"/>
+        <text x="160" y="29" text-anchor="middle" font-size="11" class="svg-sans">TODO: 処理</text>
+        <line x1="203" y1="25" x2="228" y2="25" stroke="#000" marker-end="url(#arr)"/>
+        <rect x="229" y="7" width="86" height="36" fill="#fff" stroke="#000"/>
+        <text x="272" y="29" text-anchor="middle" font-size="11" class="svg-sans">TODO: 出力</text>
+      </svg>
+      <figcaption>図 1　TODO: 図の日本語キャプション（原論文 図 N に基づく）。</figcaption>
+    </figure>
+
+    <!-- 描き直せない図。viewBox は切り抜いた画像のピクセル寸法に合わせる。
+         href は画像ファイル名のまま書く。build.py が base64 にして埋め込む。
+         原図の文字を白い rect で隠し、その上に日本語の text を置く。 -->
+    <figure class="wide">
+      <svg viewBox="0 0 1400 600" width="100%" aria-label="TODO: 図の内容">
+        <image href="TODO_fig2.jpg" x="0" y="0" width="1400" height="600"/>
+        <rect x="20" y="15" width="220" height="42" fill="#fff"/>
+        <text x="28" y="44" font-size="22" font-weight="700" class="svg-sans">TODO: 日本語ラベル</text>
+      </svg>
+      <figcaption>図 2　TODO: 図の日本語キャプション（原論文 図 N に基づく）。</figcaption>
+    </figure>
+
+    <h2>3. 実験</h2>
+    <p>TODO: 表 1 に結果を示す。数値は原論文のまま転記する。</p>
+    <!-- 最良値の太字（strong）は、原表が太字のときだけ。tr.midrule は上に横線を引く行。 -->
+    <div class="table-wrap">
+      <div class="table-caption">表 1　TODO: 表の日本語キャプション（原論文 表 N に基づく）。</div>
+      <table class="booktabs results">
+        <thead>
+          <tr><th>手法</th><th>TODO</th><th>TODO</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>TODO</td><td>TODO</td><td>TODO</td></tr>
+          <tr class="midrule"><td>平均</td><td>TODO</td><td>TODO</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>4. 結論</h2>
+    <p>TODO: 原論文の結論を訳す。原論文にない評価や感想は書かない。</p>
+
+    <!-- 本文で引用した文献だけを、原論文の番号のまま書く。書誌情報は原文のまま（題名を訳さない）。 -->
+    <h2>参考文献</h2>
+    <ol class="refs">
+      <li><span class="ref-num">[1]</span>TODO: 原論文の参考文献を原文のまま記載する。</li>
+    </ol>
+
+    <!-- 原論文に付録があれば、ここに「付録 A　題名」として置き、用語解説を次の記号にする。 -->
+    <h2>付録 A　用語解説</h2>
+    <p class="gloss-intro">本文中に<sup>†</sup>を付した語（初出のみ）を初出順に説明する。本節は原論文には含まれない訳注である。</p>
+
+    <p class="gloss-item" id="gloss-sample" data-gloss-key="sample"><span class="gloss-term">用語の例</span>（example term）<span class="gloss-sep"></span>TODO: 一般に確立した定義を 1〜3 文で書く。</p>
+
+  </main>
+
+  <footer class="screen-footnote">
+    本稿は次の論文の日本語訳（抄訳）である。TODO: 著者, 題名, 掲載誌・会議名, 年 (arXiv/DOI).
+  </footer>
+  </div>
+
+  <div id="gloss-tooltip" role="tooltip" aria-hidden="true"></div>
+
+  <script>
+    (function () {
+      const tooltip = document.getElementById("gloss-tooltip");
+      const glossMap = new Map();
+
+      document.querySelectorAll(".gloss-item[data-gloss-key]").forEach((el) => {
+        const key = el.getAttribute("data-gloss-key");
+        const clone = el.cloneNode(true);
+        const sep = clone.querySelector(".gloss-sep");
+        let headHtml = "";
+        let bodyHtml = "";
+        if (sep) {
+          const headNodes = [];
+          const bodyNodes = [];
+          let passed = false;
+          clone.childNodes.forEach((node) => {
+            if (node === sep) {
+              passed = true;
+            } else if (!passed) {
+              headNodes.push(node);
+            } else {
+              bodyNodes.push(node);
+            }
+          });
+          const hWrap = document.createElement("div");
+          headNodes.forEach((n) => hWrap.appendChild(n));
+          const bWrap = document.createElement("div");
+          bodyNodes.forEach((n) => bWrap.appendChild(n));
+          headHtml = hWrap.innerHTML;
+          bodyHtml = bWrap.innerHTML;
+        } else {
+          bodyHtml = clone.innerHTML;
+        }
+        glossMap.set(key, { headHtml, bodyHtml, targetId: el.id });
+      });
+
+      function positionTooltip(anchor) {
+        const rect = anchor.getBoundingClientRect();
+        const pad = 10;
+        const ttRect = tooltip.getBoundingClientRect();
+        let left = rect.left + rect.width / 2 - ttRect.width / 2;
+        left = Math.max(pad, Math.min(window.innerWidth - ttRect.width - pad, left));
+        let top = rect.top - ttRect.height - 8;
+        if (top < pad) {
+          top = rect.bottom + 8;
+        }
+        if (top + ttRect.height > window.innerHeight - pad) {
+          top = Math.max(pad, window.innerHeight - ttRect.height - pad);
+        }
+        tooltip.style.left = left + "px";
+        tooltip.style.top = top + "px";
+      }
+
+      function showTooltip(el) {
+        const key = el.getAttribute("data-gloss");
+        const entry = glossMap.get(key);
+        if (!entry) return;
+        tooltip.innerHTML =
+          '<div class="tt-head">' + entry.headHtml + '</div>' +
+          '<div class="tt-body">' + entry.bodyHtml + '</div>' +
+          '<div class="tt-note">クリックで用語解説へ移動</div>';
+        tooltip.classList.add("visible");
+        tooltip.setAttribute("aria-hidden", "false");
+        positionTooltip(el);
+      }
+
+      function hideTooltip() {
+        tooltip.classList.remove("visible");
+        tooltip.setAttribute("aria-hidden", "true");
+      }
+
+      document.querySelectorAll(".gloss-ref[data-gloss]").forEach((el) => {
+        el.addEventListener("mouseenter", () => showTooltip(el));
+        el.addEventListener("mouseleave", hideTooltip);
+        el.addEventListener("focus", () => showTooltip(el));
+        el.addEventListener("blur", hideTooltip);
+        el.addEventListener("click", () => {
+          const entry = glossMap.get(el.getAttribute("data-gloss"));
+          if (!entry) return;
+          hideTooltip();
+          const target = document.getElementById(entry.targetId);
+          if (target) {
+            target.scrollIntoView({ behavior: "smooth", block: "center" });
+            target.classList.add("gloss-highlight");
+            setTimeout(() => target.classList.remove("gloss-highlight"), 1600);
+          }
+        });
+      });
+
+      window.addEventListener("scroll", hideTooltip, { passive: true });
+      window.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") hideTooltip();
+      });
+
+      const toggleBtn = document.getElementById("toggle-layout");
+      if (toggleBtn) {
+        toggleBtn.addEventListener("click", () => {
+          const single = document.body.classList.toggle("single-col");
+          toggleBtn.textContent = single ? "2段組に切替" : "1段組に切替";
+        });
+      }
+    })();
+  </script>
+
+</body>
+</html>
